@@ -22,8 +22,10 @@ export default function Background() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       function resize() {
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
+        if (canvas) {
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+        }
       }
       resize();
       window.addEventListener('resize', resize);
@@ -32,21 +34,23 @@ export default function Background() {
 
       function loop() {
         raf = requestAnimationFrame(loop);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0) p.x += canvas.width;
-          if (p.x > canvas.width) p.x -= canvas.width;
-          if (p.y < 0) p.y += canvas.height;
-          if (p.y > canvas.height) p.y -= canvas.height;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.c;
-          ctx.globalAlpha = 0.25;
-          ctx.fill();
+        if (ctx && canvas) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x += canvas.width;
+            if (p.x > canvas.width) p.x -= canvas.width;
+            if (p.y < 0) p.y += canvas.height;
+            if (p.y > canvas.height) p.y -= canvas.height;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.c;
+            ctx.globalAlpha = 0.25;
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
         }
-        ctx.globalAlpha = 1;
       }
 
       raf = requestAnimationFrame(loop);
@@ -54,7 +58,9 @@ export default function Background() {
       cleanup = () => {
         cancelAnimationFrame(raf);
         window.removeEventListener('resize', resize);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (ctx && canvas) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
       };
     } else {
       // ensure canvas is cleared when disabled

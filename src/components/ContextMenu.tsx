@@ -41,10 +41,13 @@ export default function ContextMenu({ isOpen, x, y, onClose, children }: Context
   return createPortal(
     <div
       ref={menuRef}
-      className="fixed z-[1000] min-w-[160px] rounded-xl border border-white/15 bg-[oklch(0.16_0.02_255_/0.95)] p-1 text-sm text-white shadow-2xl backdrop-blur"
+      className="fixed z-[1000] min-w-[160px] rounded-xl border p-1 text-sm shadow-2xl backdrop-blur"
       style={{
         left: `${x}px`,
         top: `${y}px`,
+        borderColor: 'var(--color-border)',
+        backgroundColor: 'var(--color-surface)',
+        color: 'var(--color-text)',
       }}
       role="menu"
       aria-label={t.contextMenu.ariaLabel}
@@ -66,9 +69,17 @@ export function ContextMenuItem({ onClick, children, icon, danger }: ContextMenu
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition hover:bg-white/10 ${
-        danger ? "text-red-400 hover:text-red-300" : "text-white/80 hover:text-white"
-      }`}
+      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition`}
+      style={{
+        color: danger ? 'var(--color-danger)' : 'var(--color-text)',
+        backgroundColor: 'transparent',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.backgroundColor = 'color-mix(in oklch, var(--color-border) 20%, transparent)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = 'transparent';
+      }}
       role="menuitem"
     >
       {icon && <span className="text-base">{icon}</span>}

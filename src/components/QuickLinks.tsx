@@ -19,6 +19,8 @@ export default function QuickLinks() {
   const t = useT();
   const {
     linkGroups,
+    quickLinks,
+    locale,
     initializeGroupsFromQuickLinks,
     addGroup,
     renameGroup,
@@ -46,8 +48,12 @@ export default function QuickLinks() {
   const [editingGroupName, setEditingGroupName] = useState<string>("");
 
   useEffect(() => {
-    initializeGroupsFromQuickLinks();
-  }, [initializeGroupsFromQuickLinks]);
+    // Only initialize groups if there are no groups yet but there are quickLinks
+    if (linkGroups.length === 0 && quickLinks.length > 0) {
+      console.log('Initializing groups, locale:', locale);
+      initializeGroupsFromQuickLinks();
+    }
+  }, [initializeGroupsFromQuickLinks, linkGroups.length, quickLinks.length, locale]);
 
   useEffect(() => {
     if (!selectedGroupId && linkGroups.length) setSelectedGroupId(linkGroups[0].id);
@@ -185,7 +191,7 @@ export default function QuickLinks() {
         <aside className="w-40 shrink-0 md:w-56" aria-label={t.quickLinks.folders}>
           <div className="mb-2 flex items-center justify-between text-xs text-white/60">
             <span>{t.quickLinks.folders}</span>
-            <button onClick={() => { const name = prompt('New group name?') || 'New Group'; addGroup(name); }} className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] text-white/70 hover:border-white/20" aria-label={t.quickLinks.add}>
+            <button onClick={() => { const name = prompt(t.quickLinks.newGroupPrompt) || t.quickLinks.newGroupDefault; addGroup(name); }} className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] text-white/70 hover:border-white/20" aria-label={t.quickLinks.add}>
               <FiPlus className="h-3 w-3" />
             </button>
           </div>

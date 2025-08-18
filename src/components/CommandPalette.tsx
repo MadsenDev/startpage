@@ -84,27 +84,27 @@ export default function CommandPalette({ isOpen, onClose, onOpenSettings }: Prop
       action: async () => { await detectLocation(setLocation); onClose(); },
     },
     // visibility toggles
-    { id: 'toggle-quicklinks', label: showQuickLinks ? 'Hide quick links' : 'Show quick links', icon: showQuickLinks ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['quick','links','toggle','show','hide'], action: () => { setShowQuickLinks(!showQuickLinks); onClose(); } },
-    { id: 'toggle-clock', label: showClock ? 'Hide clock' : 'Show clock', icon: showClock ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['clock','time','toggle','show','hide'], action: () => { setShowClock(!showClock); onClose(); } },
-    { id: 'toggle-weather', label: showWeather ? 'Hide weather' : 'Show weather', icon: showWeather ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['weather','toggle','show','hide'], action: () => { setShowWeather(!showWeather); onClose(); } },
+    { id: 'toggle-quicklinks', label: t.cmd.toggleQuickLinks(showQuickLinks), icon: showQuickLinks ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['quick','links','toggle','show','hide'], action: () => { setShowQuickLinks(!showQuickLinks); onClose(); } },
+    { id: 'toggle-clock', label: t.cmd.toggleClock(showClock), icon: showClock ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['clock','time','toggle','show','hide'], action: () => { setShowClock(!showClock); onClose(); } },
+    { id: 'toggle-weather', label: t.cmd.toggleWeather(showWeather), icon: showWeather ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['weather','toggle','show','hide'], action: () => { setShowWeather(!showWeather); onClose(); } },
     // quick links ui
-    { id: 'toggle-icons-only', label: quickLinksUI.iconsOnly ? 'Quick links: show labels' : 'Quick links: icons only', icon: <FiGrid className="w-4 h-4" />, keywords: ['quick','links','icons','labels','density'], action: () => { updateQuickLinksUI({ iconsOnly: !quickLinksUI.iconsOnly }); onClose(); } },
-    { id: 'density-comfortable', label: 'Quick links density: comfortable', icon: <FiToggleLeft className="w-4 h-4" />, keywords: ['quick','links','density','comfortable'], action: () => { updateQuickLinksUI({ density: 'comfortable' }); onClose(); } },
-    { id: 'density-compact', label: 'Quick links density: compact', icon: <FiToggleLeft className="w-4 h-4 rotate-180" />, keywords: ['quick','links','density','compact'], action: () => { updateQuickLinksUI({ density: 'compact' }); onClose(); } },
+    { id: 'toggle-icons-only', label: t.cmd.quickLinksIconsOnly(quickLinksUI.iconsOnly), icon: <FiGrid className="w-4 h-4" />, keywords: ['quick','links','icons','labels','density'], action: () => { updateQuickLinksUI({ iconsOnly: !quickLinksUI.iconsOnly }); onClose(); } },
+    { id: 'density-comfortable', label: t.cmd.quickLinksDensityComfortable, icon: <FiToggleLeft className="w-4 h-4" />, keywords: ['quick','links','density','comfortable'], action: () => { updateQuickLinksUI({ density: 'comfortable' }); onClose(); } },
+    { id: 'density-compact', label: t.cmd.quickLinksDensityCompact, icon: <FiToggleLeft className="w-4 h-4 rotate-180" />, keywords: ['quick','links','density','compact'], action: () => { updateQuickLinksUI({ density: 'compact' }); onClose(); } },
     // background
-    { id: 'toggle-particles', label: background.particles ? 'Background: disable particles' : 'Background: enable particles', icon: <FiSquare className="w-4 h-4" />, keywords: ['background','particles','toggle'], action: () => { updateBackground({ particles: !background.particles }); onClose(); } },
-    { id: 'toggle-noise', label: background.noise ? 'Background: disable noise' : 'Background: enable noise', icon: <FiSquare className="w-4 h-4" />, keywords: ['background','noise','toggle'], action: () => { updateBackground({ noise: !background.noise }); onClose(); } },
+    { id: 'toggle-particles', label: t.cmd.backgroundParticles(background.particles), icon: <FiSquare className="w-4 h-4" />, keywords: ['background','particles','toggle'], action: () => { updateBackground({ particles: !background.particles }); onClose(); } },
+    { id: 'toggle-noise', label: t.cmd.backgroundNoise(background.noise), icon: <FiSquare className="w-4 h-4" />, keywords: ['background','noise','toggle'], action: () => { updateBackground({ noise: !background.noise }); onClose(); } },
     // accessibility
-    { id: 'toggle-high-contrast', label: accessibility.highContrast ? 'High contrast: off' : 'High contrast: on', icon: accessibility.highContrast ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['accessibility','contrast','a11y'], action: () => { updateAccessibility({ highContrast: !accessibility.highContrast }); onClose(); } },
-    { id: 'reduced-motion-system', label: 'Reduced motion: system', icon: <FiSliders className="w-4 h-4" />, keywords: ['accessibility','motion','system'], action: () => { updateAccessibility({ reducedMotion: 'system' }); onClose(); } },
-    { id: 'reduced-motion-on', label: 'Reduced motion: on', icon: <FiSliders className="w-4 h-4" />, keywords: ['accessibility','motion','on'], action: () => { updateAccessibility({ reducedMotion: 'on' }); onClose(); } },
-    { id: 'reduced-motion-off', label: 'Reduced motion: off', icon: <FiSliders className="w-4 h-4" />, keywords: ['accessibility','motion','off'], action: () => { updateAccessibility({ reducedMotion: 'off' }); onClose(); } },
+    { id: 'toggle-high-contrast', label: t.cmd.highContrast(accessibility.highContrast), icon: accessibility.highContrast ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />, keywords: ['accessibility','contrast','a11y'], action: () => { updateAccessibility({ highContrast: !accessibility.highContrast }); onClose(); } },
+    { id: 'reduced-motion-system', label: t.cmd.reducedMotionSystem, icon: <FiSliders className="w-4 h-4" />, keywords: ['accessibility','motion','system'], action: () => { updateAccessibility({ reducedMotion: 'system' }); onClose(); } },
+    { id: 'reduced-motion-on', label: t.cmd.reducedMotionOn, icon: <FiSliders className="w-4 h-4" />, keywords: ['accessibility','motion','on'], action: () => { updateAccessibility({ reducedMotion: 'on' }); onClose(); } },
+    { id: 'reduced-motion-off', label: t.cmd.reducedMotionOff, icon: <FiSliders className="w-4 h-4" />, keywords: ['accessibility','motion','off'], action: () => { updateAccessibility({ reducedMotion: 'off' }); onClose(); } },
     // quick apply themes
-    ...themes.map(t => ({ id: `apply-theme-${t.id}`, label: `Apply theme: ${t.name}`, icon: <FiAperture className="w-4 h-4" />, keywords: ['theme','apply', t.name.toLowerCase()], action: () => { applyThemeById(t.id); onClose(); } })),
+    ...themes.map(theme => ({ id: `apply-theme-${theme.id}`, label: `Apply theme: ${theme.name}`, icon: <FiAperture className="w-4 h-4" />, keywords: ['theme','apply', theme.name.toLowerCase()], action: () => { applyThemeById(theme.id); onClose(); } })),
     // export
     { id: 'export-settings', label: t.cmd.exportSettings, icon: <FiSearch className="w-4 h-4" />, keywords: ['export','settings','json','backup'], action: () => { const data = exportAll(); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'startpage-settings.json'; a.click(); URL.revokeObjectURL(url); onClose(); } },
     ...engineItems,
-  ]), [engineItems, onOpenSettings, onClose, setLocation, showQuickLinks, setShowQuickLinks, showClock, setShowClock, showWeather, setShowWeather, quickLinksUI, updateQuickLinksUI, background, updateBackground, accessibility, updateAccessibility, themes, applyThemeById, exportAll]);
+  ]), [engineItems, onOpenSettings, onClose, setLocation, showQuickLinks, setShowQuickLinks, showClock, setShowClock, showWeather, setShowWeather, quickLinksUI, updateQuickLinksUI, background, updateBackground, accessibility, updateAccessibility, themes, applyThemeById, exportAll, t]);
 
   const linkItems = useMemo(() => quickLinks.map((l) => ({
     id: `link-${l.id}`,
@@ -123,6 +123,9 @@ export default function CommandPalette({ isOpen, onClose, onOpenSettings }: Prop
   }, [query, all]);
 
   if (!isOpen) return null;
+  
+  // Don't render until translations are ready
+  if (!t.cmd) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[2200]" aria-modal="true" role="dialog" aria-labelledby="command-palette-heading">

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import Weather from "./Weather";
 import { useSettingsStore } from "../stores/settingsStore";
+import { useT } from "../i18n";
 
 export default function Clock() {
   const [now, setNow] = useState(new Date());
-  const { showWeather } = useSettingsStore();
+  const { showWeather, locale } = useSettingsStore();
+  const t = useT();
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -15,7 +17,7 @@ export default function Clock() {
   const mins = now.getMinutes().toString().padStart(2, "0");
   const secs = now.getSeconds().toString().padStart(2, "0");
 
-  const day = now.toLocaleDateString(undefined, {
+  const day = now.toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -37,13 +39,13 @@ export default function Clock() {
       )}
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-white/60">
-        <Chip label="⌘K focus" />
-        <Chip label="Tab change engine" />
-        <Chip label="/ focus search" />
+        <Chip label={t.app.clock.cmdKFocus} />
+        <Chip label={t.app.clock.tabChangeEngine} />
+        <Chip label={t.app.clock.slashFocusSearch} />
       </div>
 
       <div className="mt-auto rounded-xl border border-white/10 bg-gradient-to-br from-white/[.06] to-transparent p-3 text-xs text-white/60" aria-live="polite">
-        Tip: Press <kbd className="rounded bg-white/10 px-1.5 py-0.5">S</kbd> to open settings.
+        {t.app.clock.tipPressS} <kbd className="rounded bg-white/10 px-1.5 py-0.5">S</kbd> {t.app.clock.toOpenSettings}
       </div>
     </div>
   );

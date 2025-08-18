@@ -1,10 +1,14 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { en } from './locales/en';
 import { es } from './locales/es';
+import { fr } from './locales/fr';
+import { de } from './locales/de';
+import { ja } from './locales/ja';
+import { no } from './locales/no';
 
-export type LocaleKey = 'en' | 'es';
+export type LocaleKey = 'en' | 'es' | 'fr' | 'de' | 'ja' | 'no';
 
-const dictionaries: Record<LocaleKey, any> = { en, es };
+const dictionaries: Record<LocaleKey, any> = { en, es, fr, de, ja, no };
 
 const I18nContext = createContext<{ t: any; locale: LocaleKey }>({ t: en, locale: 'en' });
 

@@ -10,7 +10,7 @@ import ThemeEditorModal from "./components/ThemeEditorModal";
 import Background from "./components/Background";
 import ThemeLibraryModal from "./components/ThemeLibraryModal";
 import Onboarding from "./components/Onboarding";
-import { I18nProvider, useT } from "./i18n";
+import { useT } from "./i18n";
 
 function applyCssVars(vars: Record<string, string>) {
   const root = document.documentElement as HTMLElement;
@@ -63,7 +63,6 @@ function App() {
     profile,
     onboarded,
     setOnboarded,
-    locale,
   } = useSettingsStore();
 
   // Accent color var + apply themeVars instantly on change
@@ -159,14 +158,13 @@ function App() {
 
   const greeting = useMemo(() => {
     const h = new Date().getHours();
-    if (h < 5) return "Up late?";
-    if (h < 12) return "Good morning";
-    if (h < 18) return "Good afternoon";
-    return "Good evening";
-  }, []);
+    if (h < 5) return t.app.greeting.late;
+    if (h < 12) return t.app.greeting.morning;
+    if (h < 18) return t.app.greeting.afternoon;
+    return t.app.greeting.evening;
+  }, [t.app.greeting]);
 
   return (
-    <I18nProvider locale={locale as any}>
     <div className="h-screen w-screen overflow-hidden">
       <Background />
 
@@ -190,7 +188,7 @@ function App() {
               ⌘K
             </button>
             <button
-              onClick={() => { setOpenSettings(false); setOpenThemeEditor(true); }}
+              onClick={() => { setOpenSettings(false); setOpenThemeLibrary(true); }}
               className="rounded-xl border border-white/10 px-3 py-2 text-sm text-white/80 backdrop-blur hover:border-white/20 hover:text-white"
               aria-label={t.app.themeTitle}
               title={t.app.themeTitle}
@@ -217,39 +215,39 @@ function App() {
                 useSettingsStore.getState().updateSearchSettings({ defaultEngine: engine });
               }}
             />
-            <div className="mt-3 text-center text-xs text-white/50" aria-live="polite">
-              {t.app.tips.focus} <kbd className="rounded-md bg-white/10 px-1.5 py-0.5">/</kbd> {t.app.tips.slashFocus} •
-              <span className="mx-1"> </span>
-              <kbd className="rounded-md bg-white/10 px-1.5 py-0.5">Tab</kbd> {t.app.tips.tabSwitch} •
-              <kbd className="rounded-md bg-white/10 px-1.5 py-0.5">⌘/Ctrl+K</kbd> {t.app.tips.commands}
-            </div>
           </section>
 
-          <section className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_2fr_1fr]">
+          <section className={`grid grid-cols-1 gap-6 ${
+            showClock && showQuickLinks 
+              ? 'md:grid-cols-[1fr_2fr_1fr]' 
+              : showClock || showQuickLinks 
+                ? 'md:grid-cols-[1fr_1fr]' 
+                : 'md:grid-cols-1'
+          }`}>
             {/* Left: Time */}
             {showClock && (
-              <div className="rounded-2xl cyber-glass p-5 backdrop-blur-xl md:col-span-1">
+              <div className="rounded-2xl cyber-glass p-5 backdrop-blur-xl">
                 <Clock />
               </div>
             )}
 
             {/* Middle: Quick links */}
             {showQuickLinks && (
-              <div className="rounded-2xl cyber-glass p-5 backdrop-blur-xl md:col-span-1">
+              <div className="rounded-2xl cyber-glass p-5 backdrop-blur-xl">
                 <QuickLinks />
               </div>
             )}
 
-                {/* Right: Notes */}
-                <div className="rounded-2xl cyber-glass p-0 backdrop-blur-xl md:col-span-1">
-                  <ScratchPad value={scratchPad} onChange={setScratchPad} />
-                </div>
+            {/* Right: Notes */}
+            <div className="rounded-2xl cyber-glass p-0 backdrop-blur-xl">
+              <ScratchPad value={scratchPad} onChange={setScratchPad} />
+            </div>
           </section>
         </main>
 
         {/* Footer */}
         <footer className="flex items-center justify-between py-4 text-xs text-white/40">
-          <span>Startpage v2</span>
+          <span>{t.app.version}</span>
               <span className="inline-flex items-center gap-2" aria-live="polite">
             <Dot />
             {t.app.footer.holdS} <kbd className="rounded bg-white/10 px-1.5 py-0.5">S</kbd> {t.app.footer.forSettings} • <kbd className="rounded bg-white/10 px-1.5 py-0.5">⌘/Ctrl+K</kbd> {t.app.footer.forCommands}
@@ -273,12 +271,12 @@ function App() {
         <Onboarding onDone={() => setOnboarded(true)} />
       )}
     </div>
-    </I18nProvider>
   );
 }
 
 export default App;
 function Logo() {
+  const t = useT();
   return (
     <div className="relative">
       <div className="absolute -inset-2 -z-10 rounded-xl bg-[var(--accent,oklch(0.75_0.25_250))] opacity-20 blur-md" />
@@ -286,7 +284,7 @@ function Logo() {
         <svg width="18" height="18" viewBox="0 0 24 24" className="opacity-90" aria-hidden>
           <path d="M12 2l8 4v6c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V6l10-4z" fill="currentColor" />
         </svg>
-        <span className="text-sm font-semibold tracking-wide">Start</span>
+        <span className="text-sm font-semibold tracking-wide">{t.app.start}</span>
       </div>
     </div>
   );
@@ -300,7 +298,8 @@ function Dot() {
 function KeyListener({ onKey }: { onKey: (k: string) => void }) {
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
-      if (e.target && (e.target as HTMLElement).tagName === "INPUT") return;
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.contentEditable === "true")) return;
       if (e.key.toLowerCase() === "s") {
         e.preventDefault();
         onKey("s");

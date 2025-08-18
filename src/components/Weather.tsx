@@ -14,7 +14,7 @@ type WeatherData = {
 };
 
 export default function Weather({ compact }: Props) {
-  const { location, useGeolocation, locationPriority, weather: weatherSettings } = useSettingsStore();
+  const { location, useGeolocation, locationPriority, weather: weatherSettings, locale } = useSettingsStore();
   const t = useT();
   const [data, setData] = useState<WeatherData>({ temp: null, code: null, city: "" });
   const [loading, setLoading] = useState(true);
@@ -108,7 +108,7 @@ export default function Weather({ compact }: Props) {
       <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 backdrop-blur" role="status" aria-live="polite" aria-label={t.weather.label}>
         <span className="text-base">{icon}</span>
         {loading ? <span className="animate-pulse text-white/50">{t.weather.updating}</span> : (
-          <span title={lastUpdated ? t.weather.updated(timeAgo(lastUpdated), sourceLabel) : sourceLabel} className="inline-flex items-center gap-1">
+          <span title={lastUpdated ? t.weather.updated(timeAgo(lastUpdated, t), sourceLabel) : sourceLabel} className="inline-flex items-center gap-1">
             <span>{data.temp != null ? `${Math.round(data.temp)}°` : "—"} {data.city ? `• ${data.city}` : ""}</span>
             <span className="rounded border border-white/15 bg-white/5 px-1.5 py-0 text-[10px] leading-5 text-white/70">{sourceLabel}</span>
           </span>
@@ -129,20 +129,23 @@ export default function Weather({ compact }: Props) {
       </div>
       {data.forecast && data.forecast.length > 0 && (
         <div className="mt-2 grid grid-cols-3 gap-2 text-center text-xs text-white/70">
-          {data.forecast.slice(0,3).map((f) => (
-            <div key={f.date} className="rounded-lg border border-white/10 bg-white/5 p-2">
-              <div className="mb-1">{new Date(f.date).toLocaleDateString(undefined, { weekday: 'short' })}</div>
-              <div className="text-base">{codeToEmoji(f.code)}</div>
-              <div className="mt-1">{Math.round(f.tMin)}° / {Math.round(f.tMax)}°</div>
-            </div>
-          ))}
+          {data.forecast.slice(0,3).map((f, index) => {
+            const forecastLabels = [t.weather.forecast.today, t.weather.forecast.tomorrow, t.weather.forecast.dayAfter];
+            return (
+              <div key={f.date} className="rounded-lg border border-white/10 bg-white/5 p-2">
+                <div className="mb-1">{forecastLabels[index] || new Date(f.date).toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', { weekday: 'short' })}</div>
+                <div className="text-base">{codeToEmoji(f.code)}</div>
+                <div className="mt-1">{Math.round(f.tMin)}° / {Math.round(f.tMax)}°</div>
+              </div>
+            );
+          })}
         </div>
       )}
       {data.sunrise && data.sunset && (
         <div className="mt-2 text-xs text-white/50">{t.weather.sunriseSunset(toLocalTime(data.sunrise), toLocalTime(data.sunset))}</div>
       )}
       <div className="mt-1 text-xs text-white/50">
-        {loading ? t.weather.updating : lastUpdated ? t.weather.updated(timeAgo(lastUpdated), sourceLabel) : sourceLabel}
+        {loading ? t.weather.updating : lastUpdated ? t.weather.updated(timeAgo(lastUpdated, t), sourceLabel) : sourceLabel}
       </div>
     </div>
   );
@@ -193,14 +196,14 @@ function safeWriteCache(key: string, value: { data: { temp: number | null; code:
   } catch {}
 }
 
-function timeAgo(ts: number): string {
+function timeAgo(ts: number, t: any): string {
   const diff = Math.max(0, Date.now() - ts);
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins === 1) return '1 min ago';
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 1) return t.weather.timeAgo.justNow;
+  if (mins === 1) return t.weather.timeAgo.oneMinAgo;
+  if (mins < 60) return t.weather.timeAgo.minsAgo(mins);
   const hrs = Math.floor(mins / 60);
-  return hrs === 1 ? '1 hr ago' : `${hrs} hrs ago`;
+  return hrs === 1 ? t.weather.timeAgo.oneHrAgo : t.weather.timeAgo.hrsAgo(hrs);
 }
 
 type TempUnit = 'celsius' | 'fahrenheit';

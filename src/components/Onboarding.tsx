@@ -1,8 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FiArrowLeft, FiArrowRight, FiCheck, FiCheckCircle } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowRight, FiCheck, FiCheckCircle, FiSearch } from 'react-icons/fi';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useT } from '../i18n';
+import Favicon from './Favicon';
+import { quickLinkCatalog } from '../data/quickLinkCatalog';
+
+// Language data for the animated welcome text
+const welcomeMessages = [
+  { lang: 'en', text: 'Welcome to Startpage' },
+  { lang: 'es', text: 'Bienvenido a Startpage' },
+  { lang: 'fr', text: 'Bienvenue sur Startpage' },
+  { lang: 'de', text: 'Willkommen bei Startpage' },
+  { lang: 'it', text: 'Benvenuto su Startpage' },
+  { lang: 'pt', text: 'Bem-vindo ao Startpage' },
+  { lang: 'ja', text: 'Startpageへようこそ' },
+  { lang: 'ko', text: 'Startpage에 오신 것을 환영합니다' },
+  { lang: 'zh', text: '欢迎使用 Startpage' },
+  { lang: 'ru', text: 'Добро пожаловать в Startpage' },
+];
+
+// Characters for the flipping animation
+const flipCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
 
 interface Props {
   onDone: () => void;
@@ -25,8 +44,95 @@ export default function Onboarding({ onDone }: Props) {
     // quickLinks,   // unused after overhaul
     linkGroups,
     // addQuickLinkToGroup, // unused after overhaul
-    initializeGroupsFromQuickLinks,
+    locale,
+    setLocale,
   } = useSettingsStore();
+
+  // Animated welcome text state
+  const [currentWelcomeIndex, setCurrentWelcomeIndex] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  // Animate welcome text every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!isAnimating) {
+        setIsAnimating(true);
+        setTimeout(() => {
+          setCurrentWelcomeIndex((prev) => (prev + 1) % welcomeMessages.length);
+          setIsAnimating(false);
+        }, 500);
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [isAnimating]);
+
+  // Animated character component
+  const AnimatedChar = ({ char, index }: { char: string; index: number }) => {
+    const [displayChar, setDisplayChar] = useState(char);
+    const [isFlipping, setIsFlipping] = useState(false);
+
+    // Don't animate spaces or special characters
+    const shouldAnimate = char !== ' ' && char !== '　' && char.trim() !== '';
+
+    useEffect(() => {
+      if (isAnimating && shouldAnimate) {
+        setIsFlipping(true);
+        let flipCount = 0;
+        const maxFlips = 8 + Math.floor(Math.random() * 4); // 8-11 flips
+        const flipInterval = setInterval(() => {
+          if (flipCount < maxFlips) {
+            setDisplayChar(flipCharacters[Math.floor(Math.random() * flipCharacters.length)]);
+            flipCount++;
+          } else {
+            setDisplayChar(char);
+            setIsFlipping(false);
+            clearInterval(flipInterval);
+          }
+        }, 50 + (index * 10)); // Stagger the animation based on character position
+
+        return () => clearInterval(flipInterval);
+      }
+    }, [char, isAnimating, index, shouldAnimate]);
+
+    // For spaces, render them with explicit width
+    if (!shouldAnimate) {
+      return (
+        <span 
+          className="inline-block" 
+          style={{ 
+            width: char === ' ' ? '0.25em' : 'auto',
+            whiteSpace: 'pre'
+          }}
+        >
+          {char}
+        </span>
+      );
+    }
+
+    return (
+      <motion.span
+        key={`${char}-${index}-${isAnimating}`}
+        initial={{ rotateX: 0 }}
+        animate={{ 
+          rotateX: isFlipping ? [0, 90, 0] : 0,
+          scale: isFlipping ? [1, 1.1, 1] : 1
+        }}
+        transition={{ 
+          duration: isFlipping ? 0.1 : 0.3,
+          ease: "easeInOut"
+        }}
+        className="inline-block"
+        style={{ 
+          transformStyle: 'preserve-3d',
+          transformOrigin: 'center bottom',
+          whiteSpace: 'pre'
+        }}
+      >
+        {displayChar}
+      </motion.span>
+    );
+  };
 
   // Steps definition
   const steps = useMemo(() => [
@@ -106,42 +212,20 @@ export default function Onboarding({ onDone }: Props) {
   // Theme selection
   const [selectedThemeId, setSelectedThemeId] = useState<string | undefined>(undefined);
 
-  // Quick links suggestions
-  const linkSuggestions: Array<{ group: string; items: Array<{ label: string; url: string; emoji: string }> }> = [
-    {
-      group: 'Communication',
-      items: [
-        { label: 'Gmail', url: 'https://mail.google.com', emoji: '📧' },
-        { label: 'Outlook', url: 'https://outlook.office.com', emoji: '📨' },
-        { label: 'Slack', url: 'https://slack.com', emoji: '💬' },
-      ],
-    },
-    {
-      group: 'Development',
-      items: [
-        { label: 'GitHub', url: 'https://github.com', emoji: '🐙' },
-        { label: 'Stack Overflow', url: 'https://stackoverflow.com', emoji: '🧠' },
-        { label: 'npm', url: 'https://www.npmjs.com', emoji: '📦' },
-      ],
-    },
-    {
-      group: 'Media',
-      items: [
-        { label: 'YouTube', url: 'https://youtube.com', emoji: '▶️' },
-        { label: 'Spotify', url: 'https://open.spotify.com', emoji: '🎧' },
-        { label: 'Netflix', url: 'https://www.netflix.com', emoji: '🎬' },
-      ],
-    },
-    {
-      group: 'Social',
-      items: [
-        { label: 'Reddit', url: 'https://www.reddit.com', emoji: '👽' },
-        { label: 'Twitter', url: 'https://twitter.com', emoji: '🐦' },
-        { label: 'LinkedIn', url: 'https://www.linkedin.com', emoji: '💼' },
-      ],
-    },
-  ];
+  // Quick links suggestions - use the full catalog with translated categories
+  const linkSuggestions = useMemo(() => 
+    quickLinkCatalog.map(category => ({
+      group: t.quickLinks.categories[category.id as keyof typeof t.quickLinks.categories] || category.name,
+      items: category.items.map(item => ({
+        ...item,
+        emoji: item.emoji || '🔗' // Provide fallback emoji
+      }))
+    }))
+  , [t.quickLinks.categories]);
   const [selectedLinkUrls, setSelectedLinkUrls] = useState<Set<string>>(new Set());
+  const [linkSearchQuery, setLinkSearchQuery] = useState('');
+  const [selectedLinkCategory, setSelectedLinkCategory] = useState<string>('all');
+  
   const toggleLinkSelection = (url: string) => {
     setSelectedLinkUrls((prev) => {
       const next = new Set(prev);
@@ -155,6 +239,24 @@ export default function Onboarding({ onDone }: Props) {
     setSelectedLinkUrls(all);
   };
   const clearAllLinks = () => setSelectedLinkUrls(new Set());
+
+  // Filter links based on search and category
+  const filteredLinkSuggestions = useMemo(() => {
+    const query = linkSearchQuery.trim().toLowerCase();
+    const category = selectedLinkCategory;
+    
+    return linkSuggestions.map(group => ({
+      ...group,
+      items: group.items.filter(item => {
+        const matchesCategory = category === 'all' || group.group.toLowerCase() === category.toLowerCase();
+        const matchesSearch = !query || 
+          item.label.toLowerCase().includes(query) || 
+          item.url.toLowerCase().includes(query) ||
+          group.group.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      })
+    })).filter(group => group.items.length > 0);
+  }, [linkSuggestions, linkSearchQuery, selectedLinkCategory]);
 
   const finish = () => {
     if (name.trim()) updateProfile({ name: name.trim() });
@@ -175,9 +277,8 @@ export default function Onboarding({ onDone }: Props) {
           const updated = (linkGroups || []).map((g, idx) => idx === 0 ? { ...g, links: newLinks } : g);
           useSettingsStore.setState({ linkGroups: updated });
         } else {
-          // Replace legacy quickLinks then initialize groups from them
+          // Replace legacy quickLinks - groups will be initialized when QuickLinks component loads
           useSettingsStore.setState({ quickLinks: newLinks });
-          initializeGroupsFromQuickLinks();
         }
       }
     } catch {}
@@ -242,12 +343,63 @@ export default function Onboarding({ onDone }: Props) {
                 transition={{ duration: 0.22, ease: 'easeOut' }}
               >
                 {currentStepIndex === 0 && (
-                  <div className="space-y-4">
-                    <div className="text-2xl font-semibold">{t.onboarding.welcomeTitle}</div>
-                    <p className="max-w-prose text-white/70">{t.onboarding.welcomeBody}</p>
-                    <div className="mt-4 flex gap-2">
-                      <button onClick={goNext} className="rounded-lg bg-[var(--accent,oklch(0.75_0.25_250))] px-4 py-2 text-sm text-black">{t.onboarding.getStarted}</button>
-                      <button onClick={() => { setOnboarded(true); onDone(); }} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-white/80 hover:bg-white/5">{t.common.skip}</button>
+                  <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-8">
+                    {/* Left side - Welcome text and buttons */}
+                    <div className="space-y-4">
+                      <div className="relative h-12 overflow-hidden">
+                        <div className="flex items-center text-2xl font-semibold">
+                          {welcomeMessages[currentWelcomeIndex].text.split('').map((char, index) => (
+                            <AnimatedChar key={`${currentWelcomeIndex}-${index}`} char={char} index={index} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="max-w-prose text-white/70">{t.onboarding.welcomeBody}</p>
+                      <div className="mt-4 flex gap-2">
+                        <button onClick={goNext} className="rounded-lg bg-[var(--accent,oklch(0.75_0.25_250))] px-4 py-2 text-sm text-black">{t.onboarding.getStarted}</button>
+                        <button onClick={() => { setOnboarded(true); onDone(); }} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-white/80 hover:bg-white/5">{t.common.skip}</button>
+                      </div>
+                    </div>
+
+                    {/* Right side - Language selection */}
+                    <div className="space-y-4">
+                      <div>
+                        <div className="text-lg font-medium text-white/90">{t.onboarding.languageTitle}</div>
+                        <div className="text-sm text-white/60">{t.onboarding.languageSubtitle}</div>
+                      </div>
+                      <div className="space-y-2">
+                        {([
+                          { code: 'en', name: 'English', native: 'English' },
+                          { code: 'es', name: 'Spanish', native: 'Español' },
+                          { code: 'fr', name: 'French', native: 'Français' },
+                          { code: 'de', name: 'German', native: 'Deutsch' },
+                          { code: 'ja', name: 'Japanese', native: '日本語' },
+                          { code: 'no', name: 'Norwegian', native: 'Norsk' },
+                        ] as const).map(lang => (
+                          <button 
+                            key={lang.code} 
+                            onClick={() => setLocale(lang.code)} 
+                            className={`w-full rounded-lg border px-4 py-3 text-left transition ${
+                              locale === lang.code 
+                                ? 'border-[var(--accent,oklch(0.75_0.25_250))] bg-white/10 text-white' 
+                                : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <div className="font-medium">
+                                  {lang.native}
+                                </div>
+                                <div className="text-xs text-white/50">
+                                  {lang.name}
+                                </div>
+                              </div>
+                              {locale === lang.code && (
+                                <div className="h-2 w-2 rounded-full bg-[var(--accent,oklch(0.75_0.25_250))]" />
+                              )}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -347,7 +499,7 @@ export default function Onboarding({ onDone }: Props) {
               )}
 
               {currentStepIndex === 6 && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="text-white/70">{t.onboarding.linksPickSome}</div>
                     <div className="flex gap-2 text-xs">
@@ -355,24 +507,67 @@ export default function Onboarding({ onDone }: Props) {
                       <button onClick={clearAllLinks} className="rounded-lg border border-white/15 bg-white/10 px-2 py-1 hover:bg-white/15">{t.onboarding.clear}</button>
                     </div>
                   </div>
-                  <div className="space-y-4">
-                    {linkSuggestions.map((group) => (
-                      <div key={group.group}>
-                        <div className="mb-2 text-xs uppercase tracking-wide text-white/50">{group.group}</div>
-                        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                          {group.items.map((item) => {
+                  
+                  {/* Search and filter controls */}
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2 rounded-lg border border-[#2a3246] bg-[#171b26] px-3 py-2">
+                      <FiSearch className="opacity-60" />
+                      <input 
+                        value={linkSearchQuery} 
+                        onChange={(e) => setLinkSearchQuery(e.target.value)} 
+                        placeholder="Search sites..." 
+                        className="w-full bg-transparent text-white outline-none placeholder:text-white/40" 
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button 
+                        onClick={() => setSelectedLinkCategory('all')} 
+                        className={`rounded-full px-3 py-1 text-xs ${selectedLinkCategory==='all' ? 'bg-[var(--accent,oklch(0.75_0.25_250))] text-black' : 'border border-white/10 bg-white/5 text-white/80 hover:bg-white/10'}`}
+                      >
+                        All
+                      </button>
+                      {linkSuggestions.map((group) => (
+                        <button 
+                          key={group.group} 
+                          onClick={() => setSelectedLinkCategory(group.group)} 
+                          className={`rounded-full px-3 py-1 text-xs ${selectedLinkCategory===group.group ? 'bg-[var(--accent,oklch(0.75_0.25_250))] text-black' : 'border border-white/10 bg-white/5 text-white/80 hover:bg-white/10'}`}
+                        >
+                          {group.group}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Links grid */}
+                  <div className="max-h-[40vh] overflow-auto">
+                    {filteredLinkSuggestions.length === 0 ? (
+                      <div className="rounded-lg border border-[#2a3246] bg-[#171b26] p-6 text-center text-white/60">No sites found</div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+                        {filteredLinkSuggestions.flatMap(group => 
+                          group.items.map((item) => {
                             const selected = selectedLinkUrls.has(item.url);
                             return (
-                              <button key={item.url} onClick={() => toggleLinkSelection(item.url)}
-                                className={`flex items-center gap-2 rounded-xl border p-3 text-left ${selected ? 'border-[var(--accent,oklch(0.75_0.25_250))] bg-white/10' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}>
-                                <span className="text-lg" aria-hidden>{item.emoji}</span>
-                                <span className="text-sm text-white/90">{item.label}</span>
+                              <button 
+                                key={item.url} 
+                                onClick={() => toggleLinkSelection(item.url)}
+                                className={`group flex items-center gap-3 rounded-xl border p-3 text-left transition ${
+                                  selected 
+                                    ? 'border-[var(--accent,oklch(0.75_0.25_250))] bg-white/10' 
+                                    : 'border-[#2a3246] bg-[#171b26] hover:border-[#3a4660] hover:bg-[#1d2230]'
+                                }`}
+                              >
+                                <Favicon url={item.url} className="h-5 w-5 rounded-sm" fallback={<span>🔗</span>} />
+                                <div className="min-w-0">
+                                  <div className="truncate font-medium text-white/90">{item.label}</div>
+                                  <div className="truncate text-xs text-white/40">{new URL(item.url).hostname}</div>
+                                </div>
                               </button>
                             );
-                          })}
-                        </div>
+                          })
+                        )}
                       </div>
-                    ))}
+                    )}
                   </div>
                 </div>
               )}

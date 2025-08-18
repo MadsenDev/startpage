@@ -100,8 +100,8 @@ interface SettingsState {
   onboarded: boolean
   setOnboarded: (done: boolean) => void
   // Locale
-  locale: 'en' | 'es'
-  setLocale: (loc: 'en' | 'es') => void
+  locale: 'en' | 'es' | 'fr' | 'de' | 'ja' | 'no'
+  setLocale: (loc: 'en' | 'es' | 'fr' | 'de' | 'ja' | 'no') => void
   setLocation: (location: Location) => void
   setUseGeolocation: (use: boolean) => void
   setLocationPriority: (p: 'geolocation' | 'manual') => void
@@ -142,7 +142,7 @@ interface SettingsState {
   removeQuickLinkFromGroup: (groupId: string, id: string) => void
   moveQuickLinkInGroup: (groupId: string, fromIndex: number, toIndex: number) => void
   moveQuickLinkBetweenGroups: (fromGroupId: string, fromIndex: number, toGroupId: string, toIndex: number) => void
-  initializeGroupsFromQuickLinks: () => void
+  initializeGroupsFromQuickLinks: (favoritesName?: string) => void
   // UI settings
   updateQuickLinksUI: (settings: Partial<QuickLinksUISettings>) => void
   updateProfile: (updates: Partial<ProfileSettings>) => void
@@ -364,10 +364,14 @@ export const useSettingsStore = create<SettingsState>()(
         to.links.splice(toIndex, 0, item);
         return { linkGroups: groups };
       }),
-      initializeGroupsFromQuickLinks: () => set((state) => ({
-        linkGroups: state.linkGroups.length ? state.linkGroups : [{ id: crypto.randomUUID(), name: 'Favorites', links: state.quickLinks }],
-        quickLinks: [],
-      })),
+      initializeGroupsFromQuickLinks: (favoritesName?: string) => set((state) => {
+        // Use provided name, or fall back to locale-based name, or default to 'Favorites'
+        const name = favoritesName || (state.locale === 'es' ? 'Favoritos' : 'Favorites');
+        return {
+          linkGroups: state.linkGroups.length ? state.linkGroups : [{ id: crypto.randomUUID(), name, links: state.quickLinks }],
+          quickLinks: [],
+        };
+      }),
       updateQuickLinksUI: (settings) => set((state) => ({ quickLinksUI: { ...state.quickLinksUI, ...settings } })),
       updateProfile: (updates) => set((state) => ({ profile: { ...state.profile, ...updates } })),
       saveCurrentAsTheme: (name) => set((state) => ({ themes: [...state.themes, { id: crypto.randomUUID(), name: name || 'Untitled', vars: { ...state.themeVars } }] })),

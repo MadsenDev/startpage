@@ -23,8 +23,6 @@ export default function Settings({
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const {
-    accent,
-    setAccent,
     search,
     updateSearchSettings,
     weather,
@@ -92,14 +90,7 @@ export default function Settings({
     };
   }, [onClose]);
 
-  const accents = [
-    "oklch(0.75 0.25 250)", // blue
-    "oklch(0.80 0.25 330)", // pink
-    "oklch(0.78 0.20 140)", // green
-    "oklch(0.85 0.20 70)",  // amber
-    "oklch(0.82 0.20 30)",  // orange
-    "oklch(0.80 0.20 200)", // cyan
-  ];
+
 
   const handleResetAll = () => {
     if (!confirm(t.settings.data.resetConfirm)) return;
@@ -198,50 +189,59 @@ export default function Settings({
           <div className="overflow-y-auto p-5 space-y-6">
           {active === 'general' && (
             <section id="panel-general" role="tabpanel" aria-labelledby="tab-general">
-              {/* Accent Color */}
-              <section>
-                <div className="mb-2 font-medium text-white/80">{t.settings.general.accent}</div>
-                <div className="flex flex-wrap gap-3">
-                  {accents.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setAccent(c)}
-                      className="h-8 w-8 rounded-full ring-2 ring-white/20 transition hover:ring-white/40"
-                      style={{ background: c, outlineOffset: 2, outlineColor: "white" }}
-                      title={c}
-                      aria-label={`Set accent color ${c}`}
-                    />
-                  ))}
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      className="input-surface w-48 rounded-lg px-2 py-1 outline-none"
-                      placeholder={t.settings.general.customAccentPlaceholder}
-                      defaultValue={accent}
-                      onBlur={(e) => e.target.value && setAccent(e.target.value)}
-                      aria-label="Custom accent color"
-                    />
-                  </div>
-                </div>
-              </section>
-
               {/* Language */}
-              <section className="mt-6">
+              <section className="rounded-lg border border-[var(--color-border)] p-4" style={{ borderColor: 'color-mix(in oklch, var(--color-border) 45%, transparent)' }}>
                 <div className="mb-2 font-medium text-white/80">{t.settings.general.language}</div>
-                <div className="flex gap-2">
-                  {(['en','es'] as const).map(l => (
-                    <button key={l} onClick={() => setLocale(l)} className={`rounded-lg px-3 py-1 text-xs ${locale===l ? 'bg-[var(--accent,oklch(0.75_0.25_250))] text-black' : 'border border-white/10 bg-white/5 text-white/80 hover:bg-white/10'}`}>{l.toUpperCase()}</button>
+                <div className="max-h-48 overflow-y-auto grid grid-cols-1 gap-2">
+                  {([
+                    { code: 'en', name: 'English', native: 'English' },
+                    { code: 'es', name: 'Spanish', native: 'Español' },
+                    { code: 'fr', name: 'French', native: 'Français' },
+                    { code: 'de', name: 'German', native: 'Deutsch' },
+                    { code: 'ja', name: 'Japanese', native: '日本語' },
+                    { code: 'no', name: 'Norwegian', native: 'Norsk' },
+                  ] as const).map(lang => (
+                    <button 
+                      key={lang.code} 
+                      onClick={() => setLocale(lang.code)} 
+                      className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
+                        locale === lang.code 
+                          ? 'bg-[var(--accent,oklch(0.75_0.25_250))] text-black' 
+                          : 'border border-white/10 bg-white/5 text-white/80 hover:border-white/20 hover:bg-white/10'
+                      }`}
+                      aria-pressed={locale === lang.code}
+                    >
+                      <div className="flex flex-col items-start">
+                        <span className="font-medium">{lang.native}</span>
+                        <span className="text-xs opacity-70">{lang.name}</span>
+                      </div>
+                      {locale === lang.code && (
+                        <div className="h-2 w-2 rounded-full bg-black/20" />
+                      )}
+                    </button>
                   ))}
                 </div>
               </section>
 
               {/* Interface */}
-              <section>
+              <section className="mt-6">
                 <div className="mb-2 font-medium text-white/80">{t.settings.general.interface}</div>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-white/70">{t.settings.general.iconsOnly}</span>
-                    <button onClick={() => updateQuickLinksUI({ iconsOnly: !quickLinksUI.iconsOnly })} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${quickLinksUI.iconsOnly ? 'bg-[var(--accent,oklch(0.75_0.25_250))]' : 'bg-white/20'}`} aria-pressed={quickLinksUI.iconsOnly} aria-label="Toggle icons only for quick links">
+                    <button 
+                      onClick={() => {
+                        if (quickLinksUI.density === 'compact') {
+                          // If compact is enabled, switch to comfortable first
+                          updateQuickLinksUI({ iconsOnly: !quickLinksUI.iconsOnly, density: 'comfortable' });
+                        } else {
+                          updateQuickLinksUI({ iconsOnly: !quickLinksUI.iconsOnly });
+                        }
+                      }} 
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${quickLinksUI.iconsOnly ? 'bg-[var(--accent,oklch(0.75_0.25_250))]' : 'bg-white/20'}`} 
+                      aria-pressed={quickLinksUI.iconsOnly} 
+                      aria-label="Toggle icons only for quick links"
+                    >
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${quickLinksUI.iconsOnly ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </div>
@@ -249,7 +249,21 @@ export default function Settings({
                     <span className="text-white/70">{t.settings.general.density}</span>
                     <div className="flex gap-1">
                       {(['comfortable','compact'] as const).map((opt) => (
-                        <button key={opt} onClick={() => updateQuickLinksUI({ density: opt })} className={`px-3 py-1 text-xs rounded-lg ${quickLinksUI.density===opt ? 'btn-accent' : 'btn-surface'}`}>{opt === 'comfortable' ? t.settings.general.densityComfortable : t.settings.general.densityCompact}</button>
+                        <button 
+                          key={opt} 
+                          onClick={() => {
+                            if (opt === 'compact' && quickLinksUI.iconsOnly) {
+                              // If trying to enable compact while icons only is on, disable icons only first
+                              updateQuickLinksUI({ density: opt, iconsOnly: false });
+                            } else {
+                              updateQuickLinksUI({ density: opt });
+                            }
+                          }} 
+                          className={`px-3 py-1 text-xs rounded-lg ${quickLinksUI.density===opt ? 'btn-accent' : 'btn-surface'} ${opt === 'compact' && quickLinksUI.iconsOnly ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          disabled={opt === 'compact' && quickLinksUI.iconsOnly}
+                        >
+                          {opt === 'comfortable' ? t.settings.general.densityComfortable : t.settings.general.densityCompact}
+                        </button>
                       ))}
                     </div>
                   </div>

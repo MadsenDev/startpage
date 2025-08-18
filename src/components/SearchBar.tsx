@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSettingsStore } from "../stores/settingsStore";
-// import { useT } from "../i18n";
+import { useT } from "../i18n";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
 import { createPortal } from "react-dom";
 
@@ -51,7 +51,7 @@ export default function SearchBar({
   onEngineChange?: (engine: EngineKey) => void;
 }) {
   const { search, addHistory } = useSettingsStore();
-  // const t = useT();
+  const t = useT();
   const [engine, setEngine] = useState<EngineKey>(defaultEngine);
   const [query, setQuery] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -69,7 +69,9 @@ export default function SearchBar({
   // focus with "/" anywhere
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "/" && document.activeElement !== inputRef.current) {
+      const target = e.target as HTMLElement;
+      if (e.key === "/" && document.activeElement !== inputRef.current && 
+          !(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.contentEditable === "true"))) {
         e.preventDefault();
         inputRef.current?.focus();
       }
@@ -238,7 +240,7 @@ export default function SearchBar({
   const suggestionsDropdown = (
     <div className="fixed z-[1900] max-h-72 overflow-auto rounded-xl border border-white/15 bg-[oklch(0.16_0.02_255_/0.97)] p-1 text-sm text-white shadow-2xl backdrop-blur"
          style={{ left: `${suggestPos.x}px`, top: `${suggestPos.y}px`, width: `${suggestPos.width}px` }}>
-      <div role="listbox" aria-label="Search suggestions">
+      <div role="listbox" aria-label={t.search.suggestions}>
       {filteredHistory.map((item) => (
         <button key={item} type="button" onClick={() => { setQuery(item); setSuggestOpen(false); submit(); }}
           className="w-full truncate rounded-lg px-3 py-2 text-left text-white/80 hover:bg-white/10 hover:text-white" role="option">
@@ -257,7 +259,7 @@ export default function SearchBar({
       ref={dropdownRef}
       className="fixed z-[2000] w-48 rounded-xl border border-white/15 bg-[oklch(0.16_0.02_255_/0.97)] p-1 text-sm text-white shadow-2xl backdrop-blur"
       style={{ left: `${dropdownPos.x}px`, top: `${dropdownPos.y}px` }}
-      role="listbox" aria-label="Search engines"
+              role="listbox" aria-label={t.search.engines}
     >
       {Object.entries(search.engines).map(([key, engineData]) => (
         <button
@@ -272,7 +274,7 @@ export default function SearchBar({
           <div>
             <div className="font-medium">{engineData.name}</div>
             {engineData.hint && (
-              <div className="text-xs text-white/50">{engineData.hint}</div>
+              <div className="text-xs text-white/50">{t.search.engineHints[key as keyof typeof t.search.engineHints] || engineData.hint}</div>
             )}
           </div>
           {key === engine && (
@@ -292,7 +294,7 @@ export default function SearchBar({
 
   return (
     <div className="w-full">
-      <form onSubmit={submit} className="group relative overflow-visible" role="search" aria-label="Site search">
+      <form onSubmit={submit} className="group relative overflow-visible" role="search" aria-label={t.search.siteSearch}>
         {/* glow */}
         <div className="pointer-events-none absolute inset-0 -z-10 rounded-2xl opacity-30 blur-xl"
              style={{ background: "radial-gradient(120% 200% at 50% 0%, var(--accent, oklch(0.75 0.25 250)) 0%, transparent 60%)" }} />
@@ -306,7 +308,7 @@ export default function SearchBar({
               className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:border-white/20 hover:text-white transition-colors"
               aria-haspopup="listbox"
               aria-expanded={isDropdownOpen}
-              aria-label="Select search engine"
+              aria-label={t.search.selectEngine}
             >
               <span className="font-medium">{active.name}</span>
               <FiChevronDown className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
@@ -318,14 +320,14 @@ export default function SearchBar({
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSuggestOpen(true); }}
             onFocus={() => { if (search.enableLocalSuggestions) setSuggestOpen(true); }}
-            placeholder={(`Search ${active.name}${active.hint ? ` — ${active.hint}` : ""}…`)}
+            placeholder={t.search.placeholder(active.name, t.search.engineHints[engine as keyof typeof t.search.engineHints] || active.hint)}
             className="flex-1 rounded-xl bg-transparent px-3 py-2 text-base text-white placeholder:text-white/30 outline-none"
-            aria-label="Search query"
+            aria-label={t.search.searchQuery}
           />
           <button
             type="submit"
             className="rounded-xl bg-[var(--accent,oklch(0.75_0.25_250))] p-3 text-black hover:opacity-90 transition-opacity"
-            aria-label="Search"
+            aria-label={t.search.search}
           >
             <FiSearch className="w-5 h-5" />
           </button>

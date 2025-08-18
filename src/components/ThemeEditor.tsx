@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useT } from "../i18n";
 import { HexColorPicker } from "react-colorful";
